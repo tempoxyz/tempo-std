@@ -46,6 +46,7 @@ interface IValidatorConfigV2 {
     event NetworkIdentityRotationEpochSet(uint64 indexed previousEpoch, uint64 indexed nextEpoch);
     event Initialized(uint64 height);
     event SkippedValidatorMigration(uint64 indexed index, address indexed validatorAddress, bytes32 publicKey);
+    event PqPublicKeySet(uint64 indexed index, bytes32 indexed publicKey, bytes pqKey, address caller);
 
     // =========================================================================
     // Errors
@@ -115,6 +116,12 @@ interface IValidatorConfigV2 {
     /// @notice Thrown when ingress IP is already in use by another active validator
     /// @param ingress The ingress address that is already in use
     error IngressAlreadyExists(string ingress);
+
+    /// @notice Thrown when a post-quantum public key is not a valid Falcon-512 key encoding
+    error InvalidPqPublicKey();
+
+    /// @notice Thrown when a post-quantum public key is already registered under another validator's public key
+    error PqPublicKeyAlreadyExists();
 
     // =========================================================================
     // Structs
@@ -241,6 +248,14 @@ interface IValidatorConfigV2 {
     ///        If `epoch` is ahead of the current network epoch, epoch+1 will run with a new identity.
     function setNetworkIdentityRotationEpoch(uint64 epoch) external;
 
+    /// @notice Register the post-quantum (Falcon-512) consensus key of an active validator (owner or validator).
+    ///         Replaces a key registered earlier for the same validator public key. Available from T16.
+    /// @param idx The index of the validator in the validators array
+    /// @param pqKey The encoded Falcon-512 public key
+    /// @param signature Falcon-512 signature by `pqKey` over keccak256(chainId || contractAddress || publicKey)
+    ///        in the TEMPO_VALIDATOR_CONFIG_V2_SET_PQ_PUBLIC_KEY namespace, where publicKey is the validator's Ed25519 key
+    function setPqPublicKey(uint64 idx, bytes calldata pqKey, bytes calldata signature) external;
+
     // =========================================================================
     // View Functions
     // =========================================================================
@@ -285,6 +300,11 @@ interface IValidatorConfigV2 {
     /// @return The height at which the contract was initialized. Note that this
     ///         value only makes sense in conjunction with isInitialized()
     function getInitializedAtHeight() external view returns (uint64);
+
+    /// @notice Get the post-quantum (Falcon-512) consensus key registered for a validator public key
+    /// @param publicKey The validator's Ed25519 public key
+    /// @return The encoded Falcon-512 public key, or empty bytes if none is registered
+    function pqPublicKey(bytes32 publicKey) external view returns (bytes memory);
 
     // =========================================================================
     // Migration Functions (V1 -> V2)
