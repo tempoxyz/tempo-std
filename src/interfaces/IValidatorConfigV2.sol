@@ -46,7 +46,7 @@ interface IValidatorConfigV2 {
     event NetworkIdentityRotationEpochSet(uint64 indexed previousEpoch, uint64 indexed nextEpoch);
     event Initialized(uint64 height);
     event SkippedValidatorMigration(uint64 indexed index, address indexed validatorAddress, bytes32 publicKey);
-    event PqPublicKeySet(uint64 indexed index, bytes32 indexed publicKey, bytes pqPublicKey, address caller);
+    event PqPublicKeySet(uint64 indexed index, bytes32 indexed publicKey, bytes pqKey, address caller);
 
     // =========================================================================
     // Errors
@@ -251,10 +251,10 @@ interface IValidatorConfigV2 {
     /// @notice Register the post-quantum (Falcon-512) consensus key of an active validator (owner or validator).
     ///         Replaces a key registered earlier for the same validator public key. Available from T16.
     /// @param idx The index of the validator in the validators array
-    /// @param pqPublicKey The encoded Falcon-512 public key
-    /// @param signature Falcon-512 signature by `pqPublicKey` over keccak256(chainId || contractAddress || publicKey)
+    /// @param pqKey The encoded Falcon-512 public key
+    /// @param signature Falcon-512 signature by `pqKey` over keccak256(chainId || contractAddress || publicKey)
     ///        in the TEMPO_VALIDATOR_CONFIG_V2_SET_PQ_PUBLIC_KEY namespace, where publicKey is the validator's Ed25519 key
-    function setPqPublicKey(uint64 idx, bytes calldata pqPublicKey, bytes calldata signature) external;
+    function setPqPublicKey(uint64 idx, bytes calldata pqKey, bytes calldata signature) external;
 
     // =========================================================================
     // View Functions
