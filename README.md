@@ -37,7 +37,7 @@ contract PayTest is Test, TempoTest {
 
     function test_sponsoredPayment() public {
         address alice = vm.addr(1);
-        mintTIP20(pathUSD, alice, 10e6); // any TIP-20, also on forks
+        deal(pathUSD, alice, 10e6); // any TIP-20, also on forks
         TempoTransaction memory payment = TempoTransactionLib.create().withGasLimit(1_000_000)
             .withCall(address(pathUSD), 0, abi.encodeCall(pathUSD.transferWithMemo, (address(0xB0B), 1e6, "invoice-42")));
         executeTempoTx(signTempoTx(payment, 1, 2)); // signed by alice, fees sponsored by key 2
@@ -47,7 +47,7 @@ contract PayTest is Test, TempoTest {
 
 <pre>
 src
-└── <a href="./src/TempoTest.sol">TempoTest.sol</a>: mint any TIP-20, set fee tokens, authorize access keys, sign root, access-key and sponsored Tempo transactions
+└── <a href="./src/TempoTest.sol">TempoTest.sol</a>: <code>deal</code> any TIP-20, set fee tokens, authorize access keys, sign root, access-key and sponsored Tempo transactions
 </pre>
 
 See [`test/TempoTest.t.sol`](./test/TempoTest.t.sol) for sponsored transfers with memos and access keys with spending limits. Local execution does not charge fees or check fee payer signatures, so verify sponsorship economics on Moderato.

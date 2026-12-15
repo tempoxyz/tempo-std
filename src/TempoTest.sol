@@ -19,15 +19,25 @@ abstract contract TempoTest is Tempo {
     /// @dev Keychain V2 signature type: `0x04 || account || sign(keccak256(0x04 || txHash || account))`.
     uint8 private constant KEYCHAIN_V2 = 0x04;
 
-    /// @notice Mints `amount` of `token` to `to`, also on forks where the test controls no issuer.
-    /// @dev Grants this contract `ISSUER_ROLE` through the TIP-20 `roles` mapping (slot 0), mints through the
-    ///      precompile so supply caps, policies and rewards apply, then restores the slot.
-    function mintTIP20(ITIP20 token, address to, uint256 amount) internal {
-        bytes32 slot = keccak256(abi.encode(token.ISSUER_ROLE(), keccak256(abi.encode(address(this), uint256(0)))));
-        bytes32 previous = TEMPO_VM.load(address(token), slot);
-        TEMPO_VM.store(address(token), slot, bytes32(uint256(1)));
-        token.mint(to, amount);
-        TEMPO_VM.store(address(token), slot, previous);
+    /// @dev TIP-20 storage slots: `totalSupply` and the `balances` mapping.
+    uint256 private constant TIP20_TOTAL_SUPPLY_SLOT = 8;
+    uint256 private constant TIP20_BALANCES_SLOT = 9;
+
+    /// @notice Sets `to`'s balance of `token` to `give`, like forge-std `deal` for ERC-20s.
+    /// @dev forge-std `deal` can't find TIP-20 storage, so pass the token as `ITIP20` to pick this overload.
+    function deal(ITIP20 token, address to, uint256 give) internal {
+        deal(token, to, give, false);
+    }
+
+    /// @notice Sets `to`'s balance of `token` to `give`, updating `totalSupply` if `adjust` is set.
+    /// @dev Writes storage directly, so supply caps, transfer policies and reward accounting are skipped.
+    function deal(ITIP20 token, address to, uint256 give, bool adjust) internal {
+        uint256 previous = token.balanceOf(to);
+        TEMPO_VM.store(address(token), keccak256(abi.encode(to, TIP20_BALANCES_SLOT)), bytes32(give));
+        if (adjust) {
+            uint256 supply = token.totalSupply() + give - previous;
+            TEMPO_VM.store(address(token), bytes32(TIP20_TOTAL_SUPPLY_SLOT), bytes32(supply));
+        }
     }
 
     /// @notice Sets the token `account` pays fees in.

@@ -4,12 +4,12 @@ pragma solidity >=0.8.13 <0.9.0;
 import {TempoTest} from "../src/TempoTest.sol";
 import {IAccountKeychain} from "../src/interfaces/IAccountKeychain.sol";
 import {ITIP20} from "../src/interfaces/ITIP20.sol";
-import {ITIP20RolesAuth} from "../src/interfaces/ITIP20RolesAuth.sol";
 import {VM_ADDRESS} from "../src/StdVm.sol";
 import {TempoTransaction, TempoTransactionLib} from "../src/tx/TempoTransactionLib.sol";
 
 interface Vm {
     function addr(uint256 privateKey) external pure returns (address);
+    function prank(address msgSender) external;
 }
 
 /// @dev End-to-end examples of the `TempoTest` helpers.
@@ -25,21 +25,19 @@ contract TempoTestTest is TempoTest {
     address private alice = vm.addr(ALICE_PK);
 
     function setUp() public {
-        mintTIP20(pathUSD, alice, 10e6);
+        deal(pathUSD, alice, 10e6);
     }
 
-    function test_mintTIP20() public {
-        address foreign = tip20Factory.createToken("Foreign", "FRN", "USD", pathUSD, address(0xdead), bytes32(0));
-        ITIP20[2] memory tokens = [pathUSD, ITIP20(foreign)];
-        for (uint256 i; i < tokens.length; i++) {
-            uint256 supply = tokens[i].totalSupply();
-            mintTIP20(tokens[i], BOB, 1e6);
-            require(tokens[i].balanceOf(BOB) == 1e6 && tokens[i].totalSupply() == supply + 1e6, "mint");
-            // The test contract is pathUSD's issuer in the test genesis, and the helper keeps it that way.
-            require(
-                ITIP20RolesAuth(address(tokens[i])).hasRole(address(this), tokens[i].ISSUER_ROLE()) == (i == 0), "role"
-            );
-        }
+    function test_deal() public {
+        // A token whose issuer the test doesn't control, like a forked one.
+        ITIP20 token = ITIP20(tip20Factory.createToken("Foreign", "FRN", "USD", pathUSD, address(0xdead), bytes32(0)));
+        deal(token, BOB, 5e6, true);
+        require(token.balanceOf(BOB) == 5e6 && token.totalSupply() == 5e6, "up");
+        deal(token, BOB, 2e6, true);
+        require(token.balanceOf(BOB) == 2e6 && token.totalSupply() == 2e6, "down");
+        vm.prank(BOB);
+        token.transfer(alice, 2e6);
+        require(token.balanceOf(alice) == 2e6, "transfer");
     }
 
     function test_sponsoredTransferWithMemo() public {
