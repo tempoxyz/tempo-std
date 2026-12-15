@@ -249,11 +249,20 @@ library TempoTransactionLib {
         return abi.encodePacked(TX_TYPE, rlpPayload);
     }
 
+    /// @notice RLP encodes the transaction signed with a 65-byte secp256k1 signature, with type prefix 0x76.
+    /// @param v The recovery parameter (27 or 28 from vm.sign). Will be stored as-is in the signature bytes.
+    function encodeWithSignature(TempoTransaction memory self, VmRlp rlp, uint8 v, bytes32 r, bytes32 s)
+        internal
+        pure
+        returns (bytes memory)
+    {
+        return encodeWithSignature(self, rlp, abi.encodePacked(r, s, v));
+    }
+
     /// @notice RLP encodes the signed transaction with type prefix 0x76.
     /// @dev Format: 0x76 || RLP([...14 fields, signature_bytes])
-    ///      The signature is a 65-byte secp256k1 signature: r (32) || s (32) || v (1)
-    /// @param v The recovery parameter (27 or 28 from vm.sign). Will be stored as-is in the signature bytes.
-    function encodeWithSignature(TempoTransaction memory self, VmRlp, uint8 v, bytes32 r, bytes32 s)
+    /// @param signature Any Tempo signature: secp256k1 `r || s || v`, P256, WebAuthn or keychain.
+    function encodeWithSignature(TempoTransaction memory self, VmRlp, bytes memory signature)
         internal
         pure
         returns (bytes memory)
@@ -287,10 +296,7 @@ library TempoTransactionLib {
             sigFieldIdx = 13;
         }
 
-        // Signature field: 65 bytes (r || s || v) encoded as RLP bytes string
-        // Note: For secp256k1, the format is r (32 bytes) || s (32 bytes) || v (1 byte)
-        bytes memory sigBytes = abi.encodePacked(r, s, v);
-        fields[sigFieldIdx] = TxRlp.encodeString(sigBytes);
+        fields[sigFieldIdx] = TxRlp.encodeString(signature);
 
         bytes memory rlpPayload = TxRlp.encodeRawList(fields);
         return abi.encodePacked(TX_TYPE, rlpPayload);

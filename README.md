@@ -23,6 +23,49 @@ Tempo Standard Library is a collection of helpful Tempo specific contracts and l
 forge install tempoxyz/tempo-std
 ```
 
+## Testing with Tempo
+
+Inherit `TempoTest` alongside forge-std's `Test` and set `network = "tempo"` in `foundry.toml`:
+
+```solidity
+import {Test} from "forge-std/Test.sol";
+import {TempoTest} from "tempo-std/TempoTest.sol";
+import {TempoTransaction, TempoTransactionLib} from "tempo-std/tx/TempoTransactionLib.sol";
+
+contract PayTest is Test, TempoTest {
+    using TempoTransactionLib for TempoTransaction;
+
+    function test_sponsoredPayment() public {
+        address alice = vm.addr(1);
+        mintTIP20(pathUSD, alice, 10e6); // any TIP-20, also on forks
+        TempoTransaction memory payment = TempoTransactionLib.create().withGasLimit(1_000_000)
+            .withCall(address(pathUSD), 0, abi.encodeCall(pathUSD.transferWithMemo, (address(0xB0B), 1e6, "invoice-42")));
+        executeTempoTx(signTempoTx(payment, 1, 2)); // signed by alice, fees sponsored by key 2
+    }
+}
+```
+
+<pre>
+src
+└── <a href="./src/TempoTest.sol">TempoTest.sol</a>: mint any TIP-20, set fee tokens, authorize access keys, sign root, access-key and sponsored Tempo transactions
+</pre>
+
+See [`test/TempoTest.t.sol`](./test/TempoTest.t.sol) for sponsored transfers with memos and access keys with spending limits. Local execution does not charge fees or check fee payer signatures, so verify sponsorship economics on Moderato.
+
+## Networks and Tokens
+
+<pre>
+src
+├── <a href="./src/StdNetworks.sol">StdNetworks.sol</a>: chain IDs, RPC and explorer URLs for mainnet and Moderato
+└── <a href="./src/StdTokens.sol">StdTokens.sol</a>: pathUSD, OUSD, USDC.e, EURC.e, USDT0 and the Moderato test tokens, plus chain-aware <code>usdcE()</code> and <code>eurcE()</code>
+</pre>
+
+Bridged tokens have different addresses on mainnet and Moderato. Accounts and transactions without a fee token pay in `DEFAULT_FEE_TOKEN` (pathUSD).
+
+## Selectors
+
+[`SELECTORS.md`](./SELECTORS.md) lists every function, error and event selector of the precompile interfaces. CI regenerates it with `script/selectors.sh`, and Tempo's CI checks these interfaces against the node's ABIs.
+
 ## Standard Precompiles
 
 <pre>
@@ -57,13 +100,6 @@ src
 │   ├── <a href="./src/interfaces/IMulticall3.sol">IMulticall3.sol</a>: <a href="https://github.com/mds1/multicall3">@mds1/multicall3</a>
 │   └── <a href="./src/interfaces/IPermit2.sol">IPermit2.sol</a>: <a href="https://github.com/Uniswap/permit2">@uniswap/permit2</a>
 └── <a href="./src/StdContracts.sol">StdContracts.sol</a>: Collection of predeployed contracts and their interfaces on Tempo
-</pre>
-
-## Standard Tokens
-
-<pre>
-src
-└── <a href="./src/StdTokens.sol">StdTokens.sol</a>: Collection of tokens and their interfaces on Tempo
 </pre>
 
 ## Standard Vm

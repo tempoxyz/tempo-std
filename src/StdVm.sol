@@ -32,3 +32,19 @@ interface VmExecuteTransaction {
     /// @return The execution output bytes.
     function executeTransaction(bytes calldata rawTx) external returns (bytes memory);
 }
+
+/// @title Minimal Vm interface for the `TempoTest` helpers.
+interface VmTempoTest is VmSign, VmRlp, VmExecuteTransaction {
+    /// @notice Sets `msg.sender` and `tx.origin` for the next call.
+    function prank(address msgSender, address txOrigin) external;
+
+    /// @notice Gets the nonce of `account`.
+    function getNonce(address account) external view returns (uint64 nonce);
+
+    /// @notice Loads storage slot `slot` of `target`.
+    function load(address target, bytes32 slot) external view returns (bytes32 data);
+
+    /// @notice Stores `value` in storage slot `slot` of `target`.
+    function store(address target, bytes32 slot, bytes32 value) external;
+}
+

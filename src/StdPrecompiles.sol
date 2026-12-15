@@ -32,6 +32,14 @@ library StdPrecompiles {
     address internal constant RECEIVE_POLICY_GUARD_ADDRESS = 0xB10C000000000000000000000000000000000000;
     address internal constant STORAGE_CREDITS_ADDRESS = 0x1060000000000000000000000000000000000000;
     address internal constant CURRENT_COMMITTEE_ADDRESS = 0xC077e00000000000000000000000000000000000;
+    /// @dev TIP-1034 TIP-20 channel reserve (T5+).
+    address internal constant TIP20_CHANNEL_RESERVE_ADDRESS = 0x4d50500000000000000000000000000000000000;
+    /// @dev TIP-1091 Zone factory (T10+).
+    address internal constant ZONE_FACTORY_ADDRESS = 0x5aF2000000000000000000000000000000000000;
+    /// @dev Protocol-managed Zone verifier (T13+).
+    address internal constant ZONE_VERIFIER_ADDRESS = 0x5a56000000000000000000000000000000000000;
+    /// @dev Configurable account precompile (T14+).
+    address internal constant CONFIGURABLE_ACCOUNT_ADDRESS = 0xAACC000000000000000000000000000000000000;
 
     IFeeManager internal constant TIP_FEE_MANAGER = IFeeManager(TIP_FEE_MANAGER_ADDRESS);
     ITIP403Registry internal constant TIP403_REGISTRY = ITIP403Registry(TIP403_REGISTRY_ADDRESS);
