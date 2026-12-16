@@ -38,7 +38,7 @@ contract PayTest is Test {
 
     function test_sponsoredPayment() public {
         address alice = vm.addr(1);
-        deal(StdTokens.PATH_USD_ADDRESS, alice, 10e6); // forge-std deal works on any TIP-20, also on forks
+        deal(StdTokens.PATH_USD_ADDRESS, alice, 10e6);
         TempoTransaction memory payment = TempoTransactionLib.create()
             .withGasLimit(1_000_000)
             .withCall(
@@ -52,8 +52,6 @@ contract PayTest is Test {
 ```
 
 `sign` fills in the chain ID and nonce. `signWithAccessKey` signs with an account's access key. Both take an optional sponsor key.
-
-forge-std `deal`, `stdstore` and `vm.record` work on TIP-20s like on ERC-20s, from the first Foundry nightly after 2026-12-16 ([foundry#19316](https://github.com/foundry-rs/foundry/pull/19316)). Update with `foundryup -i nightly`.
 
 See [`test/TempoTransactionSign.t.sol`](./test/TempoTransactionSign.t.sol) for sponsored transfers with memos and access keys with spending limits. Local execution does not charge fees or check fee payer signatures, so verify sponsorship economics on Moderato.
 
