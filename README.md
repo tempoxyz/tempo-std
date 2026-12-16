@@ -25,34 +25,37 @@ forge install tempoxyz/tempo-std
 
 ## Testing with Tempo
 
-Inherit `TempoTest` alongside forge-std's `Test` and set `network = "tempo"` in `foundry.toml`:
+Set `network = "tempo"` in `foundry.toml`, then build, sign and execute Tempo transactions:
 
 ```solidity
 import {Test} from "forge-std/Test.sol";
-import {TempoTest} from "tempo-std/TempoTest.sol";
+import {StdTokens} from "tempo-std/StdTokens.sol";
+import {ITIP20} from "tempo-std/interfaces/ITIP20.sol";
 import {TempoTransaction, TempoTransactionLib} from "tempo-std/tx/TempoTransactionLib.sol";
 
-contract PayTest is Test, TempoTest {
+contract PayTest is Test {
     using TempoTransactionLib for TempoTransaction;
 
     function test_sponsoredPayment() public {
         address alice = vm.addr(1);
-        deal(address(pathUSD), alice, 10e6); // forge-std deal works on any TIP-20, also on forks
-        TempoTransaction memory payment = TempoTransactionLib.create().withGasLimit(1_000_000)
-            .withCall(address(pathUSD), 0, abi.encodeCall(pathUSD.transferWithMemo, (address(0xB0B), 1e6, "invoice-42")));
-        executeTempoTx(signTempoTx(payment, 1, 2)); // signed by alice, fees sponsored by key 2
+        deal(StdTokens.PATH_USD_ADDRESS, alice, 10e6); // forge-std deal works on any TIP-20, also on forks
+        TempoTransaction memory payment = TempoTransactionLib.create()
+            .withGasLimit(1_000_000)
+            .withCall(
+                StdTokens.PATH_USD_ADDRESS,
+                0,
+                abi.encodeCall(ITIP20.transferWithMemo, (address(0xB0B), 1e6, "invoice-42"))
+            );
+        vm.executeTransaction(payment.sign(1, 2)); // signed by alice, fees sponsored by key 2
     }
 }
 ```
 
-<pre>
-src
-└── <a href="./src/TempoTest.sol">TempoTest.sol</a>: set fee tokens, authorize access keys, sign root, access-key and sponsored Tempo transactions
-</pre>
+`sign` fills in the chain ID and nonce. `signWithAccessKey` signs with an account's access key. Both take an optional sponsor key.
 
 forge-std `deal`, `stdstore` and `vm.record` work on TIP-20s like on ERC-20s, from the first Foundry nightly after 2026-12-16 ([foundry#19316](https://github.com/foundry-rs/foundry/pull/19316)). Update with `foundryup -i nightly`.
 
-See [`test/TempoTest.t.sol`](./test/TempoTest.t.sol) for sponsored transfers with memos and access keys with spending limits. Local execution does not charge fees or check fee payer signatures, so verify sponsorship economics on Moderato.
+See [`test/TempoTransactionSign.t.sol`](./test/TempoTransactionSign.t.sol) for sponsored transfers with memos and access keys with spending limits. Local execution does not charge fees or check fee payer signatures, so verify sponsorship economics on Moderato.
 
 ## Standard Tokens
 
