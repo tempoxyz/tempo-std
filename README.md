@@ -50,7 +50,7 @@ src
 └── <a href="./src/TempoTest.sol">TempoTest.sol</a>: set fee tokens, authorize access keys, sign root, access-key and sponsored Tempo transactions
 </pre>
 
-forge-std `deal` and `stdstore` work on TIP-20s from Foundry nightly with [foundry#19316](https://github.com/foundry-rs/foundry/pull/19316).
+forge-std `deal`, `stdstore` and `vm.record` work on TIP-20s like on ERC-20s, from the first Foundry nightly after 2026-12-16 ([foundry#19316](https://github.com/foundry-rs/foundry/pull/19316)). Update with `foundryup -i nightly`.
 
 See [`test/TempoTest.t.sol`](./test/TempoTest.t.sol) for sponsored transfers with memos and access keys with spending limits. Local execution does not charge fees or check fee payer signatures, so verify sponsorship economics on Moderato.
 
