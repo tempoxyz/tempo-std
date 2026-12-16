@@ -3,7 +3,6 @@ pragma solidity >=0.8.13 <0.9.0;
 
 import {Tempo} from "./Tempo.sol";
 import {IAccountKeychain} from "./interfaces/IAccountKeychain.sol";
-import {ITIP20} from "./interfaces/ITIP20.sol";
 import {SignatureLib} from "./sig/SignatureLib.sol";
 import {VM_ADDRESS, VmTempoTest} from "./StdVm.sol";
 import {TempoTransaction, TempoTransactionLib} from "./tx/TempoTransactionLib.sol";
@@ -18,27 +17,6 @@ abstract contract TempoTest is Tempo {
 
     /// @dev Keychain V2 signature type: `0x04 || account || sign(keccak256(0x04 || txHash || account))`.
     uint8 private constant KEYCHAIN_V2 = 0x04;
-
-    /// @dev TIP-20 storage slots: `totalSupply` and the `balances` mapping.
-    uint256 private constant TIP20_TOTAL_SUPPLY_SLOT = 8;
-    uint256 private constant TIP20_BALANCES_SLOT = 9;
-
-    /// @notice Sets `to`'s balance of `token` to `give`, like forge-std `deal` for ERC-20s.
-    /// @dev forge-std `deal` can't find TIP-20 storage, so pass the token as `ITIP20` to pick this overload.
-    function deal(ITIP20 token, address to, uint256 give) internal {
-        deal(token, to, give, false);
-    }
-
-    /// @notice Sets `to`'s balance of `token` to `give`, updating `totalSupply` if `adjust` is set.
-    /// @dev Writes storage directly, so supply caps, transfer policies and reward accounting are skipped.
-    function deal(ITIP20 token, address to, uint256 give, bool adjust) internal {
-        uint256 previous = token.balanceOf(to);
-        TEMPO_VM.store(address(token), keccak256(abi.encode(to, TIP20_BALANCES_SLOT)), bytes32(give));
-        if (adjust) {
-            uint256 supply = token.totalSupply() + give - previous;
-            TEMPO_VM.store(address(token), bytes32(TIP20_TOTAL_SUPPLY_SLOT), bytes32(supply));
-        }
-    }
 
     /// @notice Sets the token `account` pays fees in.
     function setFeeToken(address account, address token) internal {

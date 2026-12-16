@@ -9,7 +9,6 @@ import {TempoTransaction, TempoTransactionLib} from "../src/tx/TempoTransactionL
 
 interface Vm {
     function addr(uint256 privateKey) external pure returns (address);
-    function prank(address msgSender) external;
 }
 
 /// @dev End-to-end examples of the `TempoTest` helpers.
@@ -25,19 +24,8 @@ contract TempoTestTest is TempoTest {
     address private alice = vm.addr(ALICE_PK);
 
     function setUp() public {
-        deal(pathUSD, alice, 10e6);
-    }
-
-    function test_deal() public {
-        // A token whose issuer the test doesn't control, like a forked one.
-        ITIP20 token = ITIP20(tip20Factory.createToken("Foreign", "FRN", "USD", pathUSD, address(0xdead), bytes32(0)));
-        deal(token, BOB, 5e6, true);
-        require(token.balanceOf(BOB) == 5e6 && token.totalSupply() == 5e6, "up");
-        deal(token, BOB, 2e6, true);
-        require(token.balanceOf(BOB) == 2e6 && token.totalSupply() == 2e6, "down");
-        vm.prank(BOB);
-        token.transfer(alice, 2e6);
-        require(token.balanceOf(alice) == 2e6, "transfer");
+        // The test contract is pathUSD's issuer in the test genesis.
+        pathUSD.mint(alice, 10e6);
     }
 
     function test_sponsoredTransferWithMemo() public {
