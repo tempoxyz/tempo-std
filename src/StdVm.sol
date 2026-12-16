@@ -40,11 +40,5 @@ interface VmTempoTest is VmSign, VmRlp, VmExecuteTransaction {
 
     /// @notice Gets the nonce of `account`.
     function getNonce(address account) external view returns (uint64 nonce);
-
-    /// @notice Loads storage slot `slot` of `target`.
-    function load(address target, bytes32 slot) external view returns (bytes32 data);
-
-    /// @notice Stores `value` in storage slot `slot` of `target`.
-    function store(address target, bytes32 slot, bytes32 value) external;
 }
 

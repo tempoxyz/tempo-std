@@ -54,19 +54,14 @@ forge-std `deal`, `stdstore` and `vm.record` work on TIP-20s like on ERC-20s, fr
 
 See [`test/TempoTest.t.sol`](./test/TempoTest.t.sol) for sponsored transfers with memos and access keys with spending limits. Local execution does not charge fees or check fee payer signatures, so verify sponsorship economics on Moderato.
 
-## Networks and Tokens
+## Standard Tokens
 
 <pre>
 src
-├── <a href="./src/StdNetworks.sol">StdNetworks.sol</a>: chain IDs, RPC and explorer URLs for mainnet and Moderato
 └── <a href="./src/StdTokens.sol">StdTokens.sol</a>: pathUSD, OUSD, USDC.e, EURC.e, USDT0 and the Moderato test tokens, plus chain-aware <code>usdcE()</code> and <code>eurcE()</code>
 </pre>
 
-Bridged tokens have different addresses on mainnet and Moderato. Accounts and transactions without a fee token pay in `DEFAULT_FEE_TOKEN` (pathUSD).
-
-## Selectors
-
-[`SELECTORS.md`](./SELECTORS.md) lists every function, error and event selector of the precompile interfaces. CI regenerates it with `script/selectors.sh`, and Tempo's CI checks these interfaces against the node's ABIs.
+Bridged tokens have different addresses on mainnet and Moderato. Accounts and transactions without a fee token pay in pathUSD.
 
 ## Standard Precompiles
 

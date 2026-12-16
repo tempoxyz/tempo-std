@@ -2,7 +2,6 @@
 pragma solidity >=0.8.13 <0.9.0;
 
 import {ITIP20} from "./interfaces/ITIP20.sol";
-import {StdNetworks} from "./StdNetworks.sol";
 
 /// @title Standard Tokens Library for Tempo
 ///
@@ -36,9 +35,6 @@ library StdTokens {
     /// @dev Bridged EURC, Moderato.
     address internal constant MODERATO_EURC_E_ADDRESS = 0x20c000000000000000000000D72572838BbEe59C;
 
-    /// @dev Fee token for accounts and transactions that set none.
-    address internal constant DEFAULT_FEE_TOKEN_ADDRESS = PATH_USD_ADDRESS;
-
     ITIP20 internal constant PATH_USD = ITIP20(PATH_USD_ADDRESS);
     ITIP20 internal constant ALPHA_USD = ITIP20(ALPHA_USD_ADDRESS);
     ITIP20 internal constant BETA_USD = ITIP20(BETA_USD_ADDRESS);
@@ -49,7 +45,6 @@ library StdTokens {
     ITIP20 internal constant USDT0 = ITIP20(USDT0_ADDRESS);
     ITIP20 internal constant MODERATO_USDC_E = ITIP20(MODERATO_USDC_E_ADDRESS);
     ITIP20 internal constant MODERATO_EURC_E = ITIP20(MODERATO_EURC_E_ADDRESS);
-    ITIP20 internal constant DEFAULT_FEE_TOKEN = ITIP20(DEFAULT_FEE_TOKEN_ADDRESS);
 
     /// @notice Bridged USDC on the current chain.
     function usdcE() internal view returns (ITIP20) {
@@ -62,8 +57,8 @@ library StdTokens {
     }
 
     function _select(ITIP20 mainnet, ITIP20 moderato) private view returns (ITIP20) {
-        if (block.chainid == StdNetworks.MAINNET_CHAIN_ID) return mainnet;
-        if (block.chainid == StdNetworks.MODERATO_CHAIN_ID) return moderato;
+        if (block.chainid == 4217) return mainnet;
+        if (block.chainid == 42431) return moderato;
         revert UnsupportedChain(block.chainid);
     }
 }
