@@ -57,15 +57,6 @@ forge-std `deal`, `stdstore` and `vm.record` work on TIP-20s like on ERC-20s, fr
 
 See [`test/TempoTransactionSign.t.sol`](./test/TempoTransactionSign.t.sol) for sponsored transfers with memos and access keys with spending limits. Local execution does not charge fees or check fee payer signatures, so verify sponsorship economics on Moderato.
 
-## Standard Tokens
-
-<pre>
-src
-└── <a href="./src/StdTokens.sol">StdTokens.sol</a>: pathUSD, OUSD, USDC.e, EURC.e, USDT0 and the Moderato test tokens, plus chain-aware <code>usdcE()</code> and <code>eurcE()</code>
-</pre>
-
-Bridged tokens have different addresses on mainnet and Moderato. Accounts and transactions without a fee token pay in pathUSD.
-
 ## Standard Precompiles
 
 <pre>
@@ -100,6 +91,13 @@ src
 │   ├── <a href="./src/interfaces/IMulticall3.sol">IMulticall3.sol</a>: <a href="https://github.com/mds1/multicall3">@mds1/multicall3</a>
 │   └── <a href="./src/interfaces/IPermit2.sol">IPermit2.sol</a>: <a href="https://github.com/Uniswap/permit2">@uniswap/permit2</a>
 └── <a href="./src/StdContracts.sol">StdContracts.sol</a>: Collection of predeployed contracts and their interfaces on Tempo
+</pre>
+
+## Standard Tokens
+
+<pre>
+src
+└── <a href="./src/StdTokens.sol">StdTokens.sol</a>: Collection of tokens and their interfaces on Tempo
 </pre>
 
 ## Standard Vm
