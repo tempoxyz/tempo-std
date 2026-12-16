@@ -63,7 +63,7 @@ src
 
 <pre>
 src
-└── <a href="./src/StdTokens.sol">StdTokens.sol</a>: pathUSD, OUSD, USDC.e, EURC.e, USDT0 and the Moderato test tokens, plus chain-aware <code>usdcE()</code> and <code>eurcE()</code>
+└── <a href="./src/StdTokens.sol">StdTokens.sol</a>: pathUSD, OUSD, USDC.e, EURC.e, USDT0 and the Moderato test tokens
 </pre>
 
 ## Standard Vm
