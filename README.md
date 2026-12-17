@@ -63,7 +63,7 @@ src
 
 <pre>
 src
-└── <a href="./src/StdTokens.sol">StdTokens.sol</a>: Collection of tokens and their interfaces on Tempo
+└── <a href="./src/StdTokens.sol">StdTokens.sol</a>: pathUSD, OUSD, USDC.e, EURC.e, USDT0 and the Moderato test tokens
 </pre>
 
 ## Standard Vm
