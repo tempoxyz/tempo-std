@@ -23,6 +23,38 @@ Tempo Standard Library is a collection of helpful Tempo specific contracts and l
 forge install tempoxyz/tempo-std
 ```
 
+## Testing with Tempo
+
+Set `network = "tempo"` in `foundry.toml`, then build, sign and execute Tempo transactions:
+
+```solidity
+import {Test} from "forge-std/Test.sol";
+import {StdTokens} from "tempo-std/StdTokens.sol";
+import {ITIP20} from "tempo-std/interfaces/ITIP20.sol";
+import {TempoTransaction, TempoTransactionLib} from "tempo-std/tx/TempoTransactionLib.sol";
+
+contract PayTest is Test {
+    using TempoTransactionLib for TempoTransaction;
+
+    function test_sponsoredPayment() public {
+        address alice = vm.addr(1);
+        deal(StdTokens.PATH_USD_ADDRESS, alice, 10e6);
+        TempoTransaction memory payment = TempoTransactionLib.create()
+            .withGasLimit(1_000_000)
+            .withCall(
+                StdTokens.PATH_USD_ADDRESS,
+                0,
+                abi.encodeCall(ITIP20.transferWithMemo, (address(0xB0B), 1e6, "invoice-42"))
+            );
+        vm.executeTransaction(payment.sign(1, 2)); // signed by alice, fees sponsored by key 2
+    }
+}
+```
+
+`sign` fills in the chain ID and nonce. `signWithAccessKey` signs with an account's access key. Both take an optional sponsor key.
+
+See [`test/TempoTransactionSign.t.sol`](./test/TempoTransactionSign.t.sol) for sponsored transfers with memos and access keys with spending limits. Local execution does not charge fees or check fee payer signatures, so verify sponsorship economics on Moderato.
+
 ## Standard Precompiles
 
 <pre>

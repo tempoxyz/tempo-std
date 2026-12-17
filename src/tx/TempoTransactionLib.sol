@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 pragma solidity >=0.8.13 <0.9.0;
 
-import {VmRlp} from "../StdVm.sol";
+import {VM_ADDRESS, VmNonce, VmRlp, VmSign} from "../StdVm.sol";
+import {SignatureLib} from "../sig/SignatureLib.sol";
 import {TxRlp} from "./TxRlp.sol";
 import {KeyAuthorizationRlp} from "./KeyAuthorizationRlp.sol";
 import {AccessListItem} from "./AccessListTypes.sol";
@@ -249,11 +250,20 @@ library TempoTransactionLib {
         return abi.encodePacked(TX_TYPE, rlpPayload);
     }
 
+    /// @notice RLP encodes the transaction signed with a 65-byte secp256k1 signature, with type prefix 0x76.
+    /// @param v The recovery parameter (27 or 28 from vm.sign). Will be stored as-is in the signature bytes.
+    function encodeWithSignature(TempoTransaction memory self, VmRlp rlp, uint8 v, bytes32 r, bytes32 s)
+        internal
+        pure
+        returns (bytes memory)
+    {
+        return encodeWithSignature(self, rlp, abi.encodePacked(r, s, v));
+    }
+
     /// @notice RLP encodes the signed transaction with type prefix 0x76.
     /// @dev Format: 0x76 || RLP([...14 fields, signature_bytes])
-    ///      The signature is a 65-byte secp256k1 signature: r (32) || s (32) || v (1)
-    /// @param v The recovery parameter (27 or 28 from vm.sign). Will be stored as-is in the signature bytes.
-    function encodeWithSignature(TempoTransaction memory self, VmRlp, uint8 v, bytes32 r, bytes32 s)
+    /// @param signature Any Tempo signature: secp256k1 `r || s || v`, P256, WebAuthn or keychain.
+    function encodeWithSignature(TempoTransaction memory self, VmRlp, bytes memory signature)
         internal
         pure
         returns (bytes memory)
@@ -287,10 +297,7 @@ library TempoTransactionLib {
             sigFieldIdx = 13;
         }
 
-        // Signature field: 65 bytes (r || s || v) encoded as RLP bytes string
-        // Note: For secp256k1, the format is r (32 bytes) || s (32 bytes) || v (1 byte)
-        bytes memory sigBytes = abi.encodePacked(r, s, v);
-        fields[sigFieldIdx] = TxRlp.encodeString(sigBytes);
+        fields[sigFieldIdx] = TxRlp.encodeString(signature);
 
         bytes memory rlpPayload = TxRlp.encodeRawList(fields);
         return abi.encodePacked(TX_TYPE, rlpPayload);
@@ -375,6 +382,58 @@ library TempoTransactionLib {
 
         bytes memory rlpPayload = TxRlp.encodeRawList(fields);
         return keccak256(abi.encodePacked(uint8(0x78), rlpPayload));
+    }
+
+    /// @notice Signs with root key `signerPk` and returns the raw transaction for `vm.executeTransaction` or
+    ///         broadcasting.
+    /// @dev An unset chain ID defaults to `block.chainid` and an unset protocol nonce to the sender's nonce.
+    function sign(TempoTransaction memory self, uint256 signerPk) internal view returns (bytes memory) {
+        return _sign(self, VmSign(VM_ADDRESS).addr(signerPk), signerPk, 0);
+    }
+
+    /// @notice Signs with root key `signerPk`, sponsored by `feePayerPk`.
+    function sign(TempoTransaction memory self, uint256 signerPk, uint256 feePayerPk)
+        internal
+        view
+        returns (bytes memory)
+    {
+        return _sign(self, VmSign(VM_ADDRESS).addr(signerPk), signerPk, feePayerPk);
+    }
+
+    /// @notice Signs with access key `keyPk` of `account` (keychain V2).
+    /// @param feePayerPk Sponsor's key, or 0 for `account` to pay its own fees.
+    function signWithAccessKey(TempoTransaction memory self, address account, uint256 keyPk, uint256 feePayerPk)
+        internal
+        view
+        returns (bytes memory)
+    {
+        return _sign(self, account, keyPk, feePayerPk);
+    }
+
+    function _sign(TempoTransaction memory self, address sender, uint256 signerPk, uint256 feePayerPk)
+        private
+        view
+        returns (bytes memory)
+    {
+        VmRlp rlp = VmRlp(VM_ADDRESS);
+        // forge-lint: disable-next-line(unsafe-typecast)
+        if (self.chainId == 0) self.chainId = uint64(block.chainid);
+        if (self.nonceKey == 0 && self.nonce == 0) self.nonce = VmNonce(VM_ADDRESS).getNonce(sender);
+        if (feePayerPk != 0) {
+            self = withFeePayerSignature(
+                self, SignatureLib.signSecp(feePayerPk, feePayerSignatureHash(self, rlp, sender))
+            );
+        }
+        bytes32 hash = signingHash(self, rlp);
+        // Keychain V2: 0x04 || account || sign(keccak256(0x04 || txHash || account)).
+        bytes memory signature = sender == VmSign(VM_ADDRESS).addr(signerPk)
+            ? SignatureLib.signSecp(signerPk, hash)
+            : abi.encodePacked(
+                uint8(0x04),
+                sender,
+                SignatureLib.signSecp(signerPk, keccak256(abi.encodePacked(uint8(0x04), hash, sender)))
+            );
+        return encodeWithSignature(self, rlp, signature);
     }
 
     /// @notice Encodes the calls array as an RLP list.
