@@ -2,6 +2,7 @@
 src = "src"
 out = "out"
 libs = ["lib"]
+network = "tempo"
 
 [lint]
 severity = ["high", "med"]

@@ -32,3 +32,10 @@ interface VmExecuteTransaction {
     /// @return The execution output bytes.
     function executeTransaction(bytes calldata rawTx) external returns (bytes memory);
 }
+
+/// @title Minimal Vm interface for account nonces.
+interface VmNonce {
+    /// @notice Gets the nonce of `account`.
+    function getNonce(address account) external view returns (uint64 nonce);
+}
+
