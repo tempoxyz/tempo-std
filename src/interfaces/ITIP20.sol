@@ -320,6 +320,37 @@ interface ITIP20 is ITIP20RolesAuthErr {
 
     /// @notice A transfer targets a zone deposit address whose zone ID has no registered portal.
     error ZoneUnregistered(uint32 zoneId);
+
+    // TIP-1203: Token name and symbol updates
+
+    /// @notice Token name is empty or exceeds 31 UTF-8 bytes.
+    error InvalidName();
+
+    /// @notice Token symbol is empty or exceeds 31 UTF-8 bytes.
+    error InvalidSymbol();
+
+    /// @notice Emitted when the token name is updated.
+    /// @param updater Admin that called setName.
+    /// @param newName New token name.
+    event NameUpdated(address indexed updater, string newName);
+
+    /// @notice Emitted when the token symbol is updated.
+    /// @param updater Admin that called setSymbol.
+    /// @param newSymbol New token symbol.
+    event SymbolUpdated(address indexed updater, string newSymbol);
+
+    /// @notice Updates the token name (requires DEFAULT_ADMIN_ROLE, T16+).
+    /// @param newName New token name, 1 to 31 UTF-8 bytes.
+    /// @dev Reverts with Unauthorized if caller lacks DEFAULT_ADMIN_ROLE, or for any caller on Zones.
+    ///      Reverts with InvalidName if bytes(newName).length == 0 or > 31.
+    ///      Changes DOMAIN_SEPARATOR(), invalidating unsubmitted EIP-2612 permits.
+    function setName(string calldata newName) external;
+
+    /// @notice Updates the token symbol (requires DEFAULT_ADMIN_ROLE, T16+).
+    /// @param newSymbol New token symbol, 1 to 31 UTF-8 bytes.
+    /// @dev Reverts with Unauthorized if caller lacks DEFAULT_ADMIN_ROLE, or for any caller on Zones.
+    ///      Reverts with InvalidSymbol if bytes(newSymbol).length == 0 or > 31.
+    function setSymbol(string calldata newSymbol) external;
 }
 
 /// @title The interface for TIP-20 compliant tokens
